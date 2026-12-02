@@ -52,11 +52,24 @@ CREATE TABLE IF NOT EXISTS media_chunks (
   PRIMARY KEY (media_id, seq)
 );
 
+-- Uploads in progress. Big files arrive in several requests; their pieces wait
+-- here until the last one is in, then move to media_chunks in one go.
+CREATE TABLE IF NOT EXISTS upload_chunks (
+  upload_id   uuid NOT NULL,
+  seq         integer NOT NULL,
+  data        bytea NOT NULL,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (upload_id, seq)
+);
+
 -- Media files are already compressed; store the pieces as-is.
 DO $$
 BEGIN
   IF (SELECT attstorage FROM pg_attribute WHERE attrelid = 'media_chunks'::regclass AND attname = 'data') <> 'e' THEN
     ALTER TABLE media_chunks ALTER COLUMN data SET STORAGE EXTERNAL;
+  END IF;
+  IF (SELECT attstorage FROM pg_attribute WHERE attrelid = 'upload_chunks'::regclass AND attname = 'data') <> 'e' THEN
+    ALTER TABLE upload_chunks ALTER COLUMN data SET STORAGE EXTERNAL;
   END IF;
 END
 $$;

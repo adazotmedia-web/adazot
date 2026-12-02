@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
 import { AccentText } from "@/components/ui/AccentText";
-import { ButtonIcon, ButtonLink } from "@/components/ui/Button";
 import { ArrowUpRight, Instagram, Mail, MapPin, Phone } from "@/components/ui/Icons";
 import { Container, Eyebrow } from "@/components/ui/Section";
 import type { ContactContent, LabelsContent, Settings } from "@/lib/content/types";
-import { discoveryLink, instagramHandle, telUrl } from "@/lib/utils";
+import { instagramHandle, telUrl } from "@/lib/utils";
 import { ContactForm } from "./ContactForm";
 import { LocationMap } from "./LocationMap";
 
@@ -18,7 +17,6 @@ export function ContactSection({
   labels: LabelsContent;
 }) {
   const tel = telUrl(settings.phone);
-  const discovery = discoveryLink(settings.bookingUrl);
   const mapsUrl = settings.address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((settings.mapQuery || settings.address).replace(/\s+/g, " "))}` : "";
 
   const rows: { icon: ReactNode; label: string; value: string; href: string; external?: boolean }[] = [];
@@ -42,7 +40,7 @@ export function ContactSection({
           <div className="lg:col-span-5">
             <div data-reveal>
               {contact.eyebrow ? (
-                <Eyebrow index="06" tone="dark">
+                <Eyebrow tone="dark">
                   {contact.eyebrow}
                 </Eyebrow>
               ) : null}
@@ -51,24 +49,6 @@ export function ContactSection({
               </h2>
               {contact.body ? <p className="mt-7 max-w-[40ch] text-[1.08rem] leading-relaxed text-muted-dark">{contact.body}</p> : null}
             </div>
-
-            {contact.discoveryCta ? (
-              <div data-reveal className="mt-9">
-                <span data-magnetic className="inline-flex">
-                  <ButtonLink
-                    href={discovery.href}
-                    {...(discovery.external ? { target: "_blank", rel: "noopener noreferrer" } : { "data-quote-interest": "Free discovery call" })}
-                    variant="light"
-                    size="lg"
-                  >
-                    {contact.discoveryCta}
-                    <ButtonIcon>
-                      <ArrowUpRight size={16} />
-                    </ButtonIcon>
-                  </ButtonLink>
-                </span>
-              </div>
-            ) : null}
 
             {rows.length ? (
               <ul data-reveal className="mt-12 border-t border-line-dark">

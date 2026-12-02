@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * Renders CMS text where *wrapped words* become the italic serif accent and
- * line breaks are kept. Plain text only — no HTML is ever injected.
+ * line breaks are kept. Plain text only: no HTML is ever injected.
  */
 export function AccentText({ text, accentClassName }: { text: string; accentClassName?: string }) {
   const lines = text.split("\n");

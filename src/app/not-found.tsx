@@ -9,7 +9,7 @@ export default function NotFound() {
       <h1 className="mt-4 font-display text-5xl font-extrabold tracking-[-0.045em] sm:text-6xl">
         Off the <em className="font-serif font-normal italic">map</em>.
       </h1>
-      <p className="mt-4 max-w-[40ch] text-muted">This page doesn&apos;t exist — but the route back is short.</p>
+      <p className="mt-4 max-w-[40ch] text-muted">This page doesn&apos;t exist, but the route back is short.</p>
       <ButtonLink href="/" variant="dark" className="mt-8">
         Back to the homepage
       </ButtonLink>

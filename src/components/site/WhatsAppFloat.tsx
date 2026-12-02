@@ -20,7 +20,7 @@ export function WhatsAppFloat({ href, tooltip, businessName }: { href: string; t
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${tooltip || "WhatsApp"} — ${businessName} (opens WhatsApp)`}
+      aria-label={`${tooltip || "WhatsApp"}, ${businessName} (opens WhatsApp)`}
       className={cn(
         "group fixed right-4 z-40 flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-[0_18px_40px_-12px_rgba(37,211,102,0.6)] transition-[translate,opacity,scale] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-110 sm:right-6",
         "bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6",

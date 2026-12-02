@@ -83,7 +83,7 @@ export function MediaPicker({
           </p>
         ) : null}
         {visible.length === 0 ? (
-          <p className="py-16 text-center text-sm text-muted">No {accept === "any" ? "files" : `${accept}s`} uploaded yet — use “Upload new”.</p>
+          <p className="py-16 text-center text-sm text-muted">No {accept === "any" ? "files" : `${accept}s`} uploaded yet. Use “Upload new”.</p>
         ) : (
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
             {visible.map((item) => (

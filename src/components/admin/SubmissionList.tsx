@@ -85,11 +85,11 @@ export function SubmissionList({ items, openId, businessName }: { items: Submiss
                         {item.email}
                       </a>
                     </Info>
-                    <Info label="Phone / WhatsApp">{item.phone ? tel ? <a className="underline-offset-4 hover:underline" href={tel}>{item.phone}</a> : item.phone : "—"}</Info>
-                    <Info label="Business / brand">{item.company || "—"}</Info>
-                    <Info label="Asked about">{item.interest || "—"}</Info>
+                    <Info label="Phone / WhatsApp">{item.phone ? tel ? <a className="underline-offset-4 hover:underline" href={tel}>{item.phone}</a> : item.phone : "Not given"}</Info>
+                    <Info label="Business / brand">{item.company || "Not given"}</Info>
+                    <Info label="Asked about">{item.interest || "Not given"}</Info>
                     {item.budget ? <Info label="Approx. budget">{item.budget}</Info> : null}
-                    <Info label="Consent">{item.consentAt ? `Given ${formatDateTime(item.consentAt)}` : "—"}</Info>
+                    <Info label="Consent">{item.consentAt ? `Given ${formatDateTime(item.consentAt)}` : "Not recorded"}</Info>
                   </dl>
                   <div className="mt-5">
                     <p className="text-xs font-semibold tracking-wide text-muted uppercase">Project details</p>

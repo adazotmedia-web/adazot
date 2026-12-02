@@ -18,11 +18,6 @@ export function instagramHandle(url: string): string {
   return match ? `@${match[1]}` : url.replace(/^https?:\/\//, "");
 }
 
-/** Where “Book a Free Discovery Call” goes: the booking link, or the inquiry form. */
-export function discoveryLink(bookingUrl: string): { href: string; external: boolean } {
-  return bookingUrl ? { href: bookingUrl, external: true } : { href: "#contact", external: false };
-}
-
 export function digitsOnly(phone: string): string {
   return phone.replace(/[^\d]/g, "");
 }

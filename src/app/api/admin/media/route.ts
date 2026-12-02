@@ -1,63 +1,67 @@
 import { randomBytes } from "node:crypto";
 import { getAdminSession } from "@/lib/auth/session";
-import { uploadLimits } from "@/lib/media/limits";
-import { createMedia, type MediaItem } from "@/lib/media/repo";
+import { CHUNK_SIZE } from "@/lib/db/schema.mjs";
+import { UPLOAD_PART_SIZE, uploadLimits, type UploadLimits } from "@/lib/media/limits";
+import { createMedia, createMediaFromUpload, discardUpload, inspectUpload, readUpload, stageUploadPart, type NewMedia } from "@/lib/media/repo";
 import { sniffFile, type SniffResult } from "@/lib/media/sniff";
 import { isSameOrigin } from "@/lib/security";
 import { slugify } from "@/lib/utils";
 
 /**
- * Upload endpoint used by the CMS. The browser sends the raw file as the
- * request body (no multipart). Videos are written to the database piece by
- * piece as they arrive, so large files never sit in memory; photos are
- * re-encoded first, which applies the camera's rotation and strips metadata
- * such as GPS location.
+ * Upload endpoint used by the CMS. The browser sends the raw file (no
+ * multipart form) in parts of UPLOAD_PART_SIZE, one request each, so no
+ * request goes over the hosting platform's body limit. Parts of a bigger file
+ * wait in the database until the last one arrives; the file is then checked
+ * and saved. Photos are re-encoded, which applies the camera's rotation and
+ * strips metadata such as GPS location.
  *
- * Checks: same-origin request, valid admin session, size limit, and the
+ * Headers: x-file-name, x-file-size (whole file), x-parts, x-part (0-based)
+ * and x-upload-id (a UUID shared by all parts, needed when x-parts > 1).
+ *
+ * Checks: same-origin request, valid admin session, size limits, and the
  * file's real type (magic bytes).
  */
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 const mb = (bytes: number) => Math.round(bytes / 1024 / 1024);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const INTERRUPTED = "Upload was interrupted. Please try again.";
 
-class TooLarge extends Error {
-  constructor(readonly message: string) {
+class UploadError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
     super(message);
   }
 }
-class Interrupted extends Error {}
-class Damaged extends Error {}
 
-/** Reads the request body chunk by chunk, enforcing a byte limit. */
-function bodyReader(body: ReadableStream<Uint8Array>, maxBytes: number) {
+function intHeader(request: Request, name: string, fallback: number): number {
+  const value = request.headers.get(name);
+  if (value === null) return fallback;
+  return /^\d{1,12}$/.test(value) ? Number(value) : NaN;
+}
+
+/** Reads the whole request body, refusing anything over `maxBytes`. */
+async function readBody(body: ReadableStream<Uint8Array>, maxBytes: number): Promise<Buffer> {
   const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
   let total = 0;
-  let limit = maxBytes;
-  let tooLarge = `File is too large (max ${mb(maxBytes)} MB).`;
-  return {
-    /** Tightens the limit once the file type is known. */
-    limitTo(bytes: number, message: string) {
-      limit = bytes;
-      tooLarge = message;
-      if (total > limit) throw new TooLarge(tooLarge);
-    },
-    async next(): Promise<Uint8Array | null> {
-      let result: ReadableStreamReadResult<Uint8Array>;
-      try {
-        result = await reader.read();
-      } catch {
-        throw new Interrupted();
-      }
-      if (result.done) return null;
-      total += result.value.byteLength;
-      if (total > limit) {
-        await reader.cancel().catch(() => undefined);
-        throw new TooLarge(tooLarge);
-      }
-      return result.value;
-    },
-    cancel: () => reader.cancel().catch(() => undefined),
-  };
+  for (;;) {
+    let result: ReadableStreamReadResult<Uint8Array>;
+    try {
+      result = await reader.read();
+    } catch {
+      throw new UploadError(400, INTERRUPTED);
+    }
+    if (result.done) return Buffer.concat(chunks, total);
+    total += result.value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined);
+      throw new UploadError(413, "Upload part is too large.");
+    }
+    chunks.push(result.value);
+  }
 }
 
 export async function POST(request: Request) {
@@ -67,9 +71,17 @@ export async function POST(request: Request) {
 
   const limits = uploadLimits();
   const maxBytes = Math.max(limits.image, limits.video);
-  const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > maxBytes) {
-    return json({ error: `File is too large (max ${mb(maxBytes)} MB).` }, 413);
+  const declared = Number(request.headers.get("content-length") ?? NaN);
+  const fileSize = intHeader(request, "x-file-size", declared);
+  const parts = intHeader(request, "x-parts", 1);
+  const part = intHeader(request, "x-part", 0);
+  const uploadId = request.headers.get("x-upload-id") ?? "";
+
+  if (fileSize > maxBytes) return json({ error: `File is too large (max ${mb(maxBytes)} MB).` }, 413);
+  if (declared > UPLOAD_PART_SIZE) return json({ error: "Upload part is too large." }, 413);
+  if (!(fileSize > 0)) return json({ error: "No file received." }, 400);
+  if (parts !== Math.ceil(fileSize / UPLOAD_PART_SIZE) || !(part >= 0 && part < parts) || (parts > 1 && !UUID_RE.test(uploadId))) {
+    return json({ error: "Invalid upload request." }, 400);
   }
 
   let originalName = "upload";
@@ -79,50 +91,60 @@ export async function POST(request: Request) {
     /* keep default */
   }
 
-  const body = bodyReader(request.body, maxBytes);
-  const received: Uint8Array[] = [];
-
   try {
-    // Read until the first bytes are in, then identify the file from them.
-    let headLength = 0;
-    while (headLength < 64) {
-      const chunk = await body.next();
-      if (!chunk) break;
-      received.push(chunk);
-      headLength += chunk.byteLength;
-    }
-    const type = sniffFile(Buffer.concat(received).subarray(0, 64));
-    if (!type) {
-      await body.cancel();
-      return json({ error: "Unsupported file. Use JPG, PNG, WebP, AVIF or GIF images, or MP4/WebM videos." }, 415);
-    }
-    body.limitTo(limits[type.kind], `${type.kind === "image" ? "Images" : "Videos"} can be up to ${mb(limits[type.kind])} MB.`);
+    const data = await readBody(request.body, UPLOAD_PART_SIZE);
+    const expected = part < parts - 1 ? UPLOAD_PART_SIZE : fileSize - part * UPLOAD_PART_SIZE;
+    if (data.length !== expected) throw new UploadError(400, INTERRUPTED);
 
-    const id = `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
-    const base = slugify(originalName.replace(/\.[^.]+$/, "")).slice(0, 48).replace(/-+$/, "") || type.kind;
-    const entry = { id, file: `${base}-${id}.${type.ext}`, kind: type.kind, mime: type.mime, originalName, alt: "" };
-
-    let item: MediaItem;
-    if (type.kind === "image") {
-      // Photos are small enough to process in memory (MAX_IMAGE_MB).
-      for (let chunk = await body.next(); chunk; chunk = await body.next()) received.push(chunk);
-      const photo = await processImage(Buffer.concat(received), type);
-      item = await createMedia({ ...entry, width: photo.width, height: photo.height }, (writer) => writer.write(photo.data));
-    } else {
-      item = await createMedia(entry, async (writer) => {
-        for (const chunk of received.splice(0)) await writer.write(chunk);
-        for (let chunk = await body.next(); chunk; chunk = await body.next()) await writer.write(chunk);
-      });
+    // The first part shows what the file really is, so a wrong type or an
+    // oversized file is refused before the rest is sent.
+    if (part === 0) {
+      const type = checkFile(data, fileSize, limits);
+      if (parts === 1) return json({ item: await saveFile(newEntry(originalName, type), data, type) }, 201);
     }
+
+    await stageUploadPart(uploadId, part, UPLOAD_PART_SIZE, data);
+    if (part < parts - 1) return json({ received: part + 1 }, 202);
+
+    // Last part: make sure every piece is here, then save the file.
+    const staged = await inspectUpload(uploadId);
+    if (staged.size !== fileSize || staged.pieces !== Math.ceil(fileSize / CHUNK_SIZE)) throw new UploadError(400, INTERRUPTED);
+    const type = checkFile(staged.head, fileSize, limits);
+    const entry = newEntry(originalName, type);
+    const item = type.kind === "image" ? await saveFile(entry, await readUpload(uploadId), type) : await createMediaFromUpload(entry, uploadId);
+    if (type.kind === "image") await discardUpload(uploadId).catch(() => undefined);
     return json({ item }, 201);
   } catch (error) {
-    await body.cancel();
-    if (error instanceof TooLarge) return json({ error: error.message }, 413);
-    if (error instanceof Interrupted) return json({ error: "Upload was interrupted. Please try again." }, 400);
-    if (error instanceof Damaged) return json({ error: "That file looks damaged and could not be processed." }, 422);
+    if (error instanceof UploadError) {
+      if (parts > 1) await discardUpload(uploadId).catch(() => undefined);
+      return json({ error: error.message }, error.status);
+    }
+    // Other failures (e.g. a database hiccup) keep the parts, so a retry can finish the upload.
     console.error("[upload] could not save the file", error);
     return json({ error: "The file could not be saved. Please try again." }, 500);
   }
+}
+
+/** Identifies the file from its first bytes and applies the limit for its kind. */
+function checkFile(head: Uint8Array, fileSize: number, limits: UploadLimits): SniffResult {
+  const type = sniffFile(head.subarray(0, 64));
+  if (!type) throw new UploadError(415, "Unsupported file. Use JPG, PNG, WebP, AVIF or GIF images, or MP4/WebM videos.");
+  if (fileSize > limits[type.kind]) {
+    throw new UploadError(413, `${type.kind === "image" ? "Images" : "Videos"} can be up to ${mb(limits[type.kind])} MB.`);
+  }
+  return type;
+}
+
+function newEntry(originalName: string, type: SniffResult): NewMedia {
+  const id = `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
+  const base = slugify(originalName.replace(/\.[^.]+$/, "")).slice(0, 48).replace(/-+$/, "") || type.kind;
+  return { id, file: `${base}-${id}.${type.ext}`, kind: type.kind, mime: type.mime, originalName, alt: "" };
+}
+
+async function saveFile(entry: NewMedia, data: Buffer, type: SniffResult) {
+  if (type.kind === "video") return createMedia(entry, (writer) => writer.write(data));
+  const photo = await processImage(data, type);
+  return createMedia({ ...entry, width: photo.width, height: photo.height }, (writer) => writer.write(photo.data));
 }
 
 async function processImage(input: Buffer, type: SniffResult): Promise<{ data: Buffer; width?: number; height?: number }> {
@@ -144,6 +166,6 @@ async function processImage(input: Buffer, type: SniffResult): Promise<{ data: B
     return { data, width: info.width, height: info.height };
   } catch (error) {
     console.error("[upload] image processing failed", error);
-    throw new Damaged();
+    throw new UploadError(422, "That file looks damaged and could not be processed.");
   }
 }

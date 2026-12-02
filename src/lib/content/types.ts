@@ -26,7 +26,6 @@ export interface Settings {
   whatsapp: string;
   whatsappMessage: string;
   whatsappFloat: boolean;
-  bookingUrl: string;
   privacyUrl: string;
   address: string;
   hours: string;
@@ -58,8 +57,6 @@ export interface LabelsContent {
   menuEmail: string;
   heroWatch: string;
   heroScroll: string;
-  tapesPause: string;
-  tapesPlay: string;
   aboutPanelLabel: string;
   aboutPanelHeading: string;
   serviceLink: string;
@@ -157,7 +154,7 @@ export interface WorkContent {
   items: WorkItem[];
 }
 
-/** “How we work” — numbered steps on a timeline. */
+/** “How we work”: numbered steps on a timeline. */
 export interface ProcessContent {
   eyebrow: string;
   heading: string;
@@ -192,7 +189,6 @@ export interface ContactContent {
   eyebrow: string;
   heading: string;
   body: string;
-  discoveryCta: string;
   formTitle: string;
   formIntro: string;
   consentText: string;

@@ -79,7 +79,7 @@ export function SectionEditor({
     : dirty
       ? "You have unsaved changes"
       : status === "saved"
-        ? "Saved — the website has been updated."
+        ? "Saved. The website has been updated."
         : status === "error"
           ? "Couldn't save. Please fix the problems listed above."
           : "All changes saved";

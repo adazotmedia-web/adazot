@@ -3,10 +3,10 @@ import { ButtonIcon, ButtonLink, type ButtonVariant } from "@/components/ui/Butt
 import { ArrowUpRight, Check } from "@/components/ui/Icons";
 import { Container, SectionHeader } from "@/components/ui/Section";
 import type { PackageItem, PackagesContent } from "@/lib/content/types";
-import { cn, pad2 } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
- * Package cards. Prices are never rendered — every card leads to the
+ * Package cards. Prices are never rendered: every card leads to the
  * inquiry form, which notes the package the visitor asked about.
  */
 
@@ -37,7 +37,7 @@ export function Packages({ packages }: { packages: PackagesContent }) {
   return (
     <section id="packages" aria-labelledby="packages-heading" className="relative bg-sand/60 py-24 sm:py-32">
       <Container>
-        <SectionHeader id="packages-heading" index="05" eyebrow={packages.eyebrow} heading={packages.heading} body={packages.body} />
+        <SectionHeader id="packages-heading" eyebrow={packages.eyebrow} heading={packages.heading} body={packages.body} />
         <ul className={cn("mt-14 grid items-stretch gap-5 lg:mt-20 lg:gap-6", GRID[packages.items.length] ?? GRID[3])}>
           {packages.items.map((pkg, i) => (
             <li key={i} data-reveal="scale" style={{ "--reveal-delay": `${i * 120}ms` } as React.CSSProperties}>
@@ -84,14 +84,13 @@ function PackageCard({
         <span aria-hidden="true" className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-sage/25 blur-[70px]" />
       ) : null}
 
-      <div className="relative flex items-center justify-between gap-3">
-        <span className="text-[0.72rem] font-bold tracking-[0.2em] tabular-nums opacity-70">{pad2(index + 1)}</span>
-        {pkg.badge ? (
-          <span className="rounded-full bg-plum px-3 py-1 text-[0.62rem] font-bold tracking-[0.16em] text-cream uppercase">{pkg.badge}</span>
-        ) : null}
-      </div>
+      {pkg.badge ? (
+        <span className="absolute top-6 right-6 rounded-full bg-plum px-3 py-1 text-[0.62rem] font-bold tracking-[0.16em] text-cream uppercase sm:top-8 sm:right-8">
+          {pkg.badge}
+        </span>
+      ) : null}
 
-      <h3 id={id} className="relative mt-8 text-[0.85rem] font-extrabold tracking-[0.28em] uppercase">
+      <h3 id={id} className={cn("relative text-[0.85rem] font-extrabold tracking-[0.28em] uppercase", pkg.badge && "pr-28")}>
         {pkg.name}
       </h3>
       {pkg.tagline ? <p className="relative mt-3 font-serif text-[clamp(1.9rem,2.6vw,2.4rem)] leading-[1.05]">{pkg.tagline}</p> : null}

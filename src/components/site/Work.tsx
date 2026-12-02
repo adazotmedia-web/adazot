@@ -42,7 +42,7 @@ export function Work({ work, labels }: { work: WorkContent; labels: LabelsConten
     <section id="work" aria-labelledby="work-heading" data-theme="dark" className="relative overflow-hidden bg-ink py-24 text-cream sm:py-32">
       <div aria-hidden="true" className="pointer-events-none absolute top-0 left-1/2 -z-0 h-[40rem] w-[70rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sage/10 blur-[140px]" />
       <Container className="relative">
-        <SectionHeader id="work-heading" index="03" tone="dark" eyebrow={work.eyebrow} heading={work.heading} body={work.body} />
+        <SectionHeader id="work-heading" tone="dark" eyebrow={work.eyebrow} heading={work.heading} body={work.body} />
 
         {/* Mobile: swipeable row. md+: three staggered columns with parallax. */}
         <div className="no-scrollbar -mx-5 mt-14 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 lg:mt-20 lg:gap-7">
@@ -91,7 +91,7 @@ function WorkCard({ item, index, labels }: { item: WorkItem; index: number; labe
     ? {
         ...toSlide(frames[0], isVideo ? item.sound.src || item.media.src : frames[0].src),
         title: item.title,
-        meta: [item.client, meta].filter(Boolean).join(" — "),
+        meta: [item.client, meta].filter(Boolean).join(" · "),
         summary: item.summary,
         ...(isCarousel ? { slides: frames.map((m, i) => toSlide(m, i === 0 && m.type === "video" ? item.sound.src || m.src : m.src)) } : {}),
       }

@@ -6,15 +6,13 @@ export function Container({ className, children }: { className?: string; childre
   return <div className={cn("mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-10", className)}>{children}</div>;
 }
 
-/** Small uppercase label with the section number, e.g. “02 — About Adazot”. */
+/** Small uppercase label above a section heading, e.g. “About Adazot”. */
 export function Eyebrow({
   children,
-  index,
   tone = "light",
   className,
 }: {
   children: ReactNode;
-  index?: string;
   tone?: "light" | "dark";
   className?: string;
 }) {
@@ -26,13 +24,7 @@ export function Eyebrow({
         className,
       )}
     >
-      {index ? (
-        <span className={cn("rounded-full border px-2 py-0.5 tracking-[0.08em] tabular-nums", tone === "dark" ? "border-sage-soft/40" : "border-sage-deep/40")}>
-          {index}
-        </span>
-      ) : (
-        <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone === "dark" ? "bg-sage-soft" : "bg-sage-deep")} />
-      )}
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone === "dark" ? "bg-sage-soft" : "bg-sage-deep")} />
       {children}
     </p>
   );
@@ -41,7 +33,6 @@ export function Eyebrow({
 /** Serif heading with an optional supporting paragraph to the right (stacks on mobile). */
 export function SectionHeader({
   id,
-  index,
   eyebrow,
   heading,
   body,
@@ -50,7 +41,6 @@ export function SectionHeader({
   children,
 }: {
   id: string;
-  index?: string;
   eyebrow: string;
   heading: string;
   body?: string;
@@ -62,7 +52,7 @@ export function SectionHeader({
     <div className={cn("grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-10", className)}>
       <div className="lg:col-span-8" data-reveal>
         {eyebrow ? (
-          <Eyebrow index={index} tone={tone}>
+          <Eyebrow tone={tone}>
             {eyebrow}
           </Eyebrow>
         ) : null}

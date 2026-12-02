@@ -106,7 +106,7 @@ export function sanitizeFields(
       }
 
       case "heading":
-        // Layout only — nothing to store.
+        // Layout only, nothing to store.
         break;
 
       case "toggle": {

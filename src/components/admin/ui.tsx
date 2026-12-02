@@ -49,6 +49,10 @@ export function smallButton(variant: "solid" | "ghost" | "danger" = "ghost") {
   );
 }
 
+/**
+ * Always shown in Indian time: the server (often UTC when hosted) and the
+ * browser must print the same text, or React reports a hydration mismatch.
+ */
 export function formatDateTime(iso: string) {
-  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso));
 }

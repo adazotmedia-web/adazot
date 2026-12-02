@@ -34,7 +34,7 @@ export interface ToggleField extends BaseField {
   kind: "toggle";
 }
 
-/** Not a value — just a sub-heading that groups the fields below it in the editor. */
+/** Not a value, just a sub-heading that groups the fields below it in the editor. */
 export interface HeadingField extends BaseField {
   kind: "heading";
 }
@@ -184,7 +184,7 @@ export const CONTENT_SECTIONS: SectionDef[] = [
           { kind: "text", key: "industry", label: "Industry", max: 40 },
           { kind: "text", key: "service", label: "Service provided", max: 40 },
           { kind: "textarea", key: "summary", label: "Challenge / approach", max: 220, rows: 2 },
-          { kind: "media", key: "media", label: "Image or video", accept: "any", help: "The cover — the first slide people see." },
+          { kind: "media", key: "media", label: "Image or video", accept: "any", help: "The cover: the first slide people see." },
           { kind: "media", key: "sound", label: "Full video with sound (optional)", accept: "video", help: soundHelp },
           {
             kind: "list",
@@ -225,7 +225,7 @@ export const CONTENT_SECTIONS: SectionDef[] = [
   {
     key: "packages",
     label: "Packages",
-    description: "Package cards. Prices are never shown — visitors request a proposal.",
+    description: "Package cards. Prices are never shown, so visitors request a proposal.",
     fields: [
       eyebrow,
       heading(80),
@@ -270,7 +270,6 @@ export const CONTENT_SECTIONS: SectionDef[] = [
       eyebrow,
       heading(90),
       body(320),
-      { kind: "text", key: "discoveryCta", label: "Discovery call button", max: 40, help: "Opens your booking link (Business details) or pre-fills the form." },
       { kind: "text", key: "formTitle", label: "Form title", max: 40, required: true },
       { kind: "textarea", key: "formIntro", label: "Form intro", max: 200, rows: 2 },
       { kind: "textarea", key: "consentText", label: "Consent checkbox text", max: 240, rows: 2, required: true, help: "A link to your privacy policy is added automatically once set in Business details." },
@@ -309,9 +308,6 @@ export const CONTENT_SECTIONS: SectionDef[] = [
       { kind: "heading", key: "_hero", label: "Hero" },
       { kind: "text", key: "heroWatch", label: "Reel button", max: 32, help: "Opens the full reel with sound." },
       { kind: "text", key: "heroScroll", label: "Scroll hint", max: 20 },
-      { kind: "heading", key: "_tapes", label: "Moving bands" },
-      { kind: "text", key: "tapesPause", label: "Pause button", max: 24, help: "Stops the two scrolling bands (needed for accessibility)." },
-      { kind: "text", key: "tapesPlay", label: "Play button", max: 24 },
       { kind: "heading", key: "_about", label: "About panel" },
       { kind: "text", key: "aboutPanelLabel", label: "Panel label", max: 32 },
       { kind: "textarea", key: "aboutPanelHeading", label: "Panel heading", max: 60, rows: 2, help: "The rotating service words appear after this text. Press Enter for a line break." },
@@ -358,20 +354,12 @@ export const SETTINGS_SECTION: SectionDef = {
   fields: [
     { kind: "text", key: "businessName", label: "Business name", max: 60, required: true },
     { kind: "text", key: "tagline", label: "Tagline", max: 60 },
-    { kind: "text", key: "location", label: "City / region", max: 60, placeholder: "Surat, Gujarat — India" },
+    { kind: "text", key: "location", label: "City / region", max: 60, placeholder: "Surat, Gujarat, India" },
     { kind: "text", key: "email", label: "Email", max: 120, format: "email" },
     { kind: "text", key: "phone", label: "Phone", max: 30, format: "phone", placeholder: "+91 99985 06429" },
     { kind: "text", key: "whatsapp", label: "WhatsApp number", max: 30, format: "phone", help: "Include the country code." },
     { kind: "text", key: "whatsappMessage", label: "WhatsApp greeting", max: 160, help: "Pre-filled message when someone taps a WhatsApp button." },
     { kind: "toggle", key: "whatsappFloat", label: "Show the floating WhatsApp button", help: "A round button that stays in the corner of the screen." },
-    {
-      kind: "text",
-      key: "bookingUrl",
-      label: "Discovery-call booking link",
-      max: 300,
-      format: "url",
-      help: "e.g. a Calendly link. If empty, “Book a Free Discovery Call” opens the inquiry form instead.",
-    },
     { kind: "text", key: "privacyUrl", label: "Privacy policy link", max: 300, format: "url", help: "Linked from the footer and the form's consent checkbox." },
     { kind: "textarea", key: "address", label: "Studio address", max: 240, rows: 3 },
     { kind: "textarea", key: "hours", label: "Opening hours", max: 160, rows: 2, help: "Optional. Hidden when empty." },
@@ -399,7 +387,7 @@ export const SETTINGS_SECTION: SectionDef = {
       key: "logoLight",
       label: "Logo (for dark backgrounds)",
       accept: "image",
-      help: "Used in the mobile menu and footer — usually a white version. Leave empty for the built-in white logo.",
+      help: "Used in the mobile menu and footer, usually a white version. Leave empty for the built-in white logo.",
     },
     {
       kind: "media",

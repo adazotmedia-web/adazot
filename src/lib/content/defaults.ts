@@ -1,10 +1,10 @@
 import type { MediaRef, SiteContent } from "./types";
 
 /**
- * Starting copy for the site, taken from the client's “Landing Page —
+ * Starting copy for the site, taken from the client's “Landing Page:
  * Content & Website Brief” (v1.0, 21 Nov 2026). Everything is editable in
  * /admin. Nothing here is invented: where the brief has no detail (opening
- * hours, client names for the food creatives, privacy policy, booking link)
+ * hours, client names for the food creatives, privacy policy)
  * the field is left empty and the site simply hides it.
  */
 
@@ -22,7 +22,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   settings: {
     businessName: "Adazot",
     tagline: "Beyond the Ordinary",
-    location: "Surat, Gujarat — India",
+    location: "Surat, Gujarat, India",
     seoTitle: "Adazot | Creative & Digital Marketing Agency in Surat",
     seoDescription:
       "Adazot is a creative and digital marketing agency offering social media management, content creation, brand storytelling, and performance marketing.",
@@ -31,7 +31,6 @@ export const DEFAULT_CONTENT: SiteContent = {
     whatsapp: "+91 99985 06429",
     whatsappMessage: "Hi Adazot! I'd like to talk about my brand.",
     whatsappFloat: true,
-    bookingUrl: "",
     privacyUrl: "",
     address: "722, 7th Floor, Avadh Kontina, VIP Rd,\nOpp. Luthra Circle, Surat,\nGujarat 395007, India",
     hours: "",
@@ -41,9 +40,9 @@ export const DEFAULT_CONTENT: SiteContent = {
     facebook: "",
     youtube: "",
     // Empty = the built-in Adazot files in /public/brand.
-    logo: none("Adazot — Beyond the Ordinary"),
-    logoLight: none("Adazot — Beyond the Ordinary"),
-    shareImage: none("Adazot — Beyond the Ordinary"),
+    logo: none("Adazot: Beyond the Ordinary"),
+    logoLight: none("Adazot: Beyond the Ordinary"),
+    shareImage: none("Adazot: Beyond the Ordinary"),
   },
 
   hero: {
@@ -56,7 +55,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     clip: video("/videos/hero-clip.mp4", "", "Live music at an event filmed by Adazot"),
     reels: [
       { title: "Mehfil-E Semicolon", label: "Event reel", media: FOUNTAIN_LOOP, sound: FOUNTAIN_FULL },
-      { title: "Euphoria — The Fine Dine", label: "Venue reel", media: EUPHORIA_LOOP, sound: EUPHORIA_FULL },
+      { title: "Euphoria: The Fine Dine", label: "Venue reel", media: EUPHORIA_LOOP, sound: EUPHORIA_FULL },
     ],
   },
 
@@ -74,7 +73,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   services: {
     eyebrow: "Our Services",
     heading: "Everything Your Brand Needs to *Move Forward.*",
-    body: "Five connected disciplines, planned around one goal: helping your brand show up with clarity — and keep moving.",
+    body: "Five connected disciplines, planned around one goal: helping your brand show up with clarity and keep moving.",
     items: [
       {
         title: "Social Media Management",
@@ -115,7 +114,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         client: "Euphoria",
         industry: "Food & Beverage",
         service: "Carousel post",
-        summary: "Moody, close-up food stills with playful handwritten captions — three frames built to keep people swiping.",
+        summary: "Moody, close-up food stills with playful handwritten captions. Three frames built to keep people swiping.",
         media: image("/images/work/euphoria-bites-1.jpg", "Chopsticks lifting herb-tossed noodles, captioned “Not to brag, but…”"),
         sound: none(),
         slides: [
@@ -138,7 +137,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         ],
       },
       {
-        title: "Mint Mojito — Pure. Cool. Rush.",
+        title: "Mint Mojito: Pure. Cool. Rush.",
         client: "La Ceremonie",
         industry: "Food & Beverage",
         service: "Menu creative",
@@ -152,7 +151,7 @@ export const DEFAULT_CONTENT: SiteContent = {
         client: "La Fountain Blu",
         industry: "Hospitality & Events",
         service: "Event reel",
-        summary: "A vertical event reel that walks viewers from the welcome décor into the live music and the crowd — built for Instagram and Reels.",
+        summary: "A vertical event reel that walks viewers from the welcome décor into the live music and the crowd, built for Instagram and Reels.",
         media: FOUNTAIN_LOOP,
         sound: FOUNTAIN_FULL,
         slides: [],
@@ -162,17 +161,17 @@ export const DEFAULT_CONTENT: SiteContent = {
         client: "La Ceremonie",
         industry: "Hospitality",
         service: "Carousel post",
-        summary: "A seamless two-frame panorama of the rooftop terrace — swipe and the photos run on from one frame to the next.",
+        summary: "A seamless two-frame panorama of the rooftop terrace. Swipe and the photos run on from one frame to the next.",
         media: image("/images/work/ceremonie-slow-days-1.jpg", "Rooftop terrace seating under a curved pergola, titled “Slow days at La-Ceremionie”"),
         sound: none(),
         slides: [slide("/images/work/ceremonie-slow-days-2.jpg", "The terrace continues: dining tables at dusk, captioned “Slow down and stay awhile.”")],
       },
       {
-        title: "Euphoria — The Fine Dine",
+        title: "Euphoria: The Fine Dine",
         client: "Euphoria",
         industry: "Fine dining & banquets",
         service: "Venue reel",
-        summary: "A calm, cinematic walkthrough of the venue — floral stage, lounge seating and banquet set-up — for social and inquiries.",
+        summary: "A calm, cinematic walkthrough of the venue's floral stage, lounge seating and banquet set-up, made for social and inquiries.",
         media: EUPHORIA_LOOP,
         sound: EUPHORIA_FULL,
         slides: [],
@@ -199,7 +198,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     heading: "A climb, *mapped* step by step.",
     steps: [
       { title: "Discover", text: "We audit your brand, audience, competitors and numbers to find the real opportunity." },
-      { title: "Design", text: "A clear strategy and creative direction — channels, messaging and a plan you can see." },
+      { title: "Design", text: "A clear strategy and creative direction: channels, messaging and a plan you can see." },
       { title: "Deploy", text: "Content, campaigns and pages go live, tested and tuned week after week." },
       { title: "Scale", text: "We double down on what works and push your brand beyond the ordinary." },
     ],
@@ -255,7 +254,6 @@ export const DEFAULT_CONTENT: SiteContent = {
     eyebrow: "Contact",
     heading: "Let’s Create Something *Extraordinary.*",
     body: "Tell us what you’re building. We’d love to hear about your brand, goals, and the creative challenges ahead.",
-    discoveryCta: "Book a Free Discovery Call",
     formTitle: "Start your inquiry",
     formIntro: "Fields marked * are required.",
     consentText: "I agree to Adazot contacting me about this inquiry using the details above.",
@@ -266,7 +264,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
 
   footer: {
-    blurb: "Adazot — Beyond the Ordinary.",
+    blurb: "Adazot: Beyond the Ordinary.",
     servicesLine: "Social Media • Content • Growth • Performance • Storytelling",
   },
 
@@ -284,8 +282,6 @@ export const DEFAULT_CONTENT: SiteContent = {
     menuEmail: "Email",
     heroWatch: "Watch with sound",
     heroScroll: "Scroll",
-    tapesPause: "Pause motion",
-    tapesPlay: "Play motion",
     aboutPanelLabel: "What we do",
     aboutPanelHeading: "One connected\nteam for",
     serviceLink: "Ask about this service",
@@ -303,7 +299,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     formPhone: "Phone / WhatsApp",
     formPhonePlaceholder: "+91",
     formMessage: "Project details",
-    formMessagePlaceholder: "Your brand, your goals, timelines — anything that helps.",
+    formMessagePlaceholder: "Your brand, your goals, timelines or anything else that helps.",
     formSending: "Sending…",
     formSendAnother: "Send another inquiry",
     mapLabel: "Location",

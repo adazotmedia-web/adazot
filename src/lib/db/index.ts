@@ -17,7 +17,7 @@ function pool(): Pool {
       throw new Error("DATABASE_URL is not set. Add your PostgreSQL connection string to .env (see .env.example).");
     }
     g.__adazotPool = new Pool({
-      connectionString,
+      connectionString: strictSslMode(connectionString),
       max: Number(process.env.DATABASE_POOL_MAX) || 10,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 10_000,
@@ -26,6 +26,16 @@ function pool(): Pool {
     g.__adazotPool.on("error", (error) => console.error("[db] idle connection error", error));
   }
   return g.__adazotPool;
+}
+
+/**
+ * Hosted databases (Neon, Supabase…) hand out URLs with sslmode=require. The
+ * driver already treats that as verify-full (certificate and host checked) but
+ * logs a warning on every start; naming verify-full keeps the logs clean.
+ */
+function strictSslMode(url: string): string {
+  if (/[?&]uselibpqcompat=true/i.test(url)) return url;
+  return url.replace(/([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/i, "$1verify-full");
 }
 
 /**

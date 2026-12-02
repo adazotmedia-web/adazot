@@ -22,13 +22,17 @@ export type Obj = Record<string, unknown> & { _key?: string };
 let keyCounter = 0;
 export const nextKey = () => `k${++keyCounter}`;
 
-/** Adds `_key` to every list item so items keep their identity while being reordered. */
+/**
+ * Adds `_key` to every list item so items keep their identity while being
+ * reordered. Loaded items are keyed by position, so the server and the browser
+ * render the same ids; items added later get counter keys (`k…`), which can't clash.
+ */
 export function withKeys(fields: FieldDef[], value: unknown): Obj {
   const obj: Obj = { ...((value as Obj) ?? {}) };
   for (const field of fields) {
     if (field.kind === "list") {
       const items = Array.isArray(obj[field.key]) ? (obj[field.key] as unknown[]) : [];
-      obj[field.key] = items.map((item) => ({ ...withKeys(field.fields, item), _key: nextKey() }));
+      obj[field.key] = items.map((item, i) => ({ ...withKeys(field.fields, item), _key: `s${i}` }));
     }
   }
   return obj;
@@ -255,7 +259,7 @@ function MediaControl({ field, value, onChange, path, errors }: ControlProps<Med
                 {kind === "video" ? "Video" : "Image"}: <span className="break-all text-ink">{media.src}</span>
               </>
             ) : (
-              <>No file chosen — the site uses its built-in default here.</>
+              <>No file chosen. The site uses its built-in default here.</>
             )}
           </p>
           <div className="flex flex-wrap gap-2">

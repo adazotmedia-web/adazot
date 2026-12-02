@@ -32,7 +32,7 @@ export function clearRateLimit(key: string) {
 /**
  * Best-effort client IP. Only meaningful behind a proxy that sets
  * X-Forwarded-For (Nginx, Caddy, most hosts); otherwise all visitors share
- * one bucket, which is still safe — just stricter.
+ * one bucket, which is still safe, just stricter.
  */
 export function clientIp(headers: Headers): string {
   const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();

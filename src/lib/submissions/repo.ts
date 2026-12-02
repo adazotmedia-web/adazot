@@ -16,7 +16,7 @@ export interface Submission {
   company: string;
   /** Which button brought the visitor to the form, e.g. "Package: Growth". */
   interest: string;
-  /** Approximate budget — only on inquiries sent before the field was removed. */
+  /** Approximate budget: only on inquiries sent before the field was removed. */
   budget?: string;
   message: string;
   /** When the visitor ticked the consent box (ISO date). */

@@ -91,7 +91,7 @@ export function SiteHeader({
         )}
       >
         <a href="#home" className="shrink-0 rounded-md">
-          <Logo variant="color" src={logoSrc} alt={`${businessName} — home`} className={cn("w-auto transition-[height] duration-500", scrolled ? "h-9" : "h-10 sm:h-11")} preload />
+          <Logo variant="color" src={logoSrc} alt={`${businessName} home`} className={cn("w-auto transition-[height] duration-500", scrolled ? "h-9" : "h-10 sm:h-11")} preload />
         </a>
 
         <nav aria-label="Main" className="hidden xl:block">
@@ -162,10 +162,7 @@ export function SiteHeader({
             {links.map((link, i) => (
               <li key={link.href} className="menu-item border-b border-line-dark" style={{ "--i": i } as React.CSSProperties}>
                 <a href={link.href} onClick={closeMenu} className="group flex items-center justify-between py-3.5 font-serif text-[2.4rem] leading-tight">
-                  <span>
-                    <span className="mr-3 align-middle font-sans text-[0.7rem] font-bold tracking-[0.2em] text-sage-soft">0{i + 1}</span>
-                    {link.label}
-                  </span>
+                  <span>{link.label}</span>
                   <ArrowUpRight size={20} className="text-cream/40 transition-transform group-hover:rotate-45" />
                 </a>
               </li>

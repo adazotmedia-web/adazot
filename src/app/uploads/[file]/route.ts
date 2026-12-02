@@ -4,8 +4,9 @@ import { UPLOAD_NAME_RE } from "@/lib/media/sniff";
 /**
  * Serves files uploaded through the CMS from the database.
  * Supports HTTP Range requests, which browsers (Safari especially) need to
- * play and seek video. File names are random and never reused, so responses
- * can be cached for a year.
+ * play and seek video. File names are random and never reused, so browsers
+ * may cache them for a year; a CDN in front (e.g. Vercel's) keeps a copy for a
+ * day, so a deleted file stops being served soon after.
  */
 export async function GET(request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
@@ -19,7 +20,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
   const baseHeaders: Record<string, string> = {
     "Content-Type": stored.mime,
     "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=31536000, immutable",
+    "Cache-Control": "public, max-age=31536000, s-maxage=86400, immutable",
     ETag: etag,
     "Last-Modified": stored.createdAt.toUTCString(),
     "X-Content-Type-Options": "nosniff",

@@ -15,7 +15,7 @@ export function About({ about, disciplines, settings, labels }: { about: AboutCo
       <Container className="grid gap-16 lg:grid-cols-12 lg:gap-12">
         <div className="lg:col-span-7">
           <div data-reveal>
-            {about.eyebrow ? <Eyebrow index="01">{about.eyebrow}</Eyebrow> : null}
+            {about.eyebrow ? <Eyebrow>{about.eyebrow}</Eyebrow> : null}
             <h2 id="about-heading" className="mt-6 font-serif text-[clamp(2.7rem,6.4vw,5.6rem)] leading-[0.95] tracking-[-0.015em]">
               <AccentText text={about.heading} accentClassName="text-plum" />
             </h2>

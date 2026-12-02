@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /**
  * Brand-coloured illustrations used wherever the owner hasn't uploaded a
  * photo or video yet, so the page never shows an empty box. Purely
- * decorative (aria-hidden) and built from CSS/SVG — no network requests.
+ * decorative (aria-hidden) and built from CSS/SVG, with no network requests.
  */
 export type FallbackVariant = "spotlight" | "moodboard" | "feed" | "reel";
 

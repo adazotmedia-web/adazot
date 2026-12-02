@@ -54,7 +54,7 @@ export function ContactForm({
   }, [showSuccess]);
 
   // Buttons anywhere on the page note what the visitor is asking about (a
-  // package, a service, a discovery call). It is sent with the form as a
+  // package or a service). It is sent with the form as a
   // hidden field so the team sees it in Admin → Inquiries.
   useEffect(() => {
     const onClick = (event: MouseEvent) => {

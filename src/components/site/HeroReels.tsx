@@ -24,7 +24,7 @@ export interface HeroReelData {
  *  - Tap the back reel to bring it forward; “Watch with sound” opens the full cut.
  *  - Story-style progress bar on the front reel, an ambient glow sampled
  *    from the playing video, and a gentle 3D tilt that follows the cursor.
- *  - Reduced motion: no autoplay, no tilt — posters with play buttons instead.
+ *  - Reduced motion: no autoplay and no tilt, just posters with play buttons.
  */
 export function HeroReels({ reels, watchLabel }: { reels: HeroReelData[]; watchLabel: string }) {
   const [front, setFront] = useState(0);

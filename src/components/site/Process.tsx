@@ -21,7 +21,7 @@ export function Process({ process }: { process: ProcessContent }) {
   return (
     <section id="process" aria-labelledby="process-heading" className="relative py-24 sm:py-32">
       <Container>
-        <SectionHeader id="process-heading" index="04" eyebrow={process.eyebrow} heading={process.heading} />
+        <SectionHeader id="process-heading" eyebrow={process.eyebrow} heading={process.heading} />
 
         <div className="relative mt-14 lg:mt-24">
           <span aria-hidden="true" data-reveal="line" className="absolute inset-x-0 top-[5px] hidden h-px bg-plum/40 lg:block" />

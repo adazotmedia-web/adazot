@@ -310,10 +310,8 @@
   .animate-tape-reverse {
     animation: tape-reverse var(--tape-duration, 40s) linear infinite;
   }
-  /* Must live here (unlayered, next to the animation) — a Tailwind utility
-     can't override it, because unlayered CSS always wins over @layer rules. */
-  .animate-tape.is-paused,
-  .animate-tape-reverse.is-paused,
+  /* The bands stop while hovered. This must live here (unlayered, next to the
+     animation): unlayered CSS always wins over Tailwind's @layer rules. */
   .animate-tape:hover,
   .animate-tape-reverse:hover {
     animation-play-state: paused;

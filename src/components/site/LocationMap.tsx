@@ -48,7 +48,7 @@ export function LocationMap({ settings, heading, label, directionsLabel }: { set
           {settings.address ? (
             <address className="whitespace-pre-line not-italic">{settings.address}</address>
           ) : (
-            <Placeholder>Address — add in Admin › Business details</Placeholder>
+            <Placeholder>Address: add it in Admin › Business details</Placeholder>
           )}
         </div>
         {settings.hours ? <p className="mt-3 pl-7 text-[0.9rem] whitespace-pre-line text-muted">{settings.hours}</p> : null}

@@ -54,7 +54,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
     after(() => notifyWebhook(submission));
   } catch (error) {
     console.error("[contact] could not save submission", error);
-    return { status: "error", message: "Sorry — something went wrong on our side. Please try again, or reach us on WhatsApp." };
+    return { status: "error", message: "Sorry, something went wrong on our side. Please try again, or reach us on WhatsApp." };
   }
 
   return { status: "success", at: Date.now() };
@@ -64,7 +64,7 @@ export async function submitContact(_prev: ContactState, formData: FormData): Pr
 async function notifyWebhook(submission: Submission) {
   const url = process.env.CONTACT_WEBHOOK_URL;
   if (!url) return;
-  const summary = `New inquiry from ${submission.name} (${submission.company}) <${submission.email}>${submission.interest ? ` — ${submission.interest}` : ""}`;
+  const summary = `New inquiry from ${submission.name} (${submission.company}) <${submission.email}>${submission.interest ? ` about ${submission.interest}` : ""}`;
   try {
     await fetch(url, {
       method: "POST",

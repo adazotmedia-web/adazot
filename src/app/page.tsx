@@ -63,7 +63,7 @@ export default async function HomePage() {
 
       <main id="main">
         <Hero hero={content.hero} settings={settings} labels={labels} />
-        <Tapes items={disciplines} pauseLabel={labels.tapesPause} playLabel={labels.tapesPlay} />
+        <Tapes items={disciplines} />
         <About about={content.about} disciplines={disciplines} settings={settings} labels={labels} />
         <Services services={content.services} labels={labels} />
         <Work work={content.work} labels={labels} />
@@ -81,7 +81,7 @@ export default async function HomePage() {
   );
 }
 
-/** schema.org data for search engines — only facts the owner has entered. */
+/** schema.org data for search engines: only facts the owner has entered. */
 function StructuredData({ content }: { content: SiteContent }) {
   const { settings } = content;
   const url = siteUrl();

@@ -101,17 +101,80 @@ export type NewMedia = Omit<MediaItem, "url" | "size" | "createdAt">;
  */
 export async function createMedia(item: NewMedia, fill: (writer: ChunkWriter) => Promise<void>): Promise<MediaItem> {
   return transaction(async (client) => {
-    await client.query(
-      `INSERT INTO media (id, file, kind, mime, size, width, height, original_name, alt)
-       VALUES ($1, $2, $3, $4, 0, $5, $6, $7, $8)`,
-      [item.id, item.file, item.kind, item.mime, item.width ?? null, item.height ?? null, item.originalName, item.alt],
-    );
+    await insertMediaRow(client, item);
     const writer = new ChunkWriter(client, item.id);
     await fill(writer);
     await writer.flush();
     const { rows } = await client.query<MediaRow>(`UPDATE media SET size = $2 WHERE id = $1 RETURNING ${COLUMNS}`, [item.id, writer.size]);
     return fromRow(rows[0]);
   });
+}
+
+function insertMediaRow(client: PoolClient, item: NewMedia) {
+  return client.query(
+    `INSERT INTO media (id, file, kind, mime, size, width, height, original_name, alt)
+     VALUES ($1, $2, $3, $4, 0, $5, $6, $7, $8)`,
+    [item.id, item.file, item.kind, item.mime, item.width ?? null, item.height ?? null, item.originalName, item.alt],
+  );
+}
+
+/* ── Files that arrive in several parts ─────────────────────────────────── */
+
+/**
+ * Stores one part of a multi-part upload. `part` is 0-based and every part
+ * but the last is exactly `partSize` bytes. Sending a part again replaces it,
+ * so the browser can safely retry.
+ */
+export async function stageUploadPart(uploadId: string, part: number, partSize: number, data: Buffer): Promise<void> {
+  const firstSeq = (part * partSize) / CHUNK_SIZE;
+  await transaction(async (client) => {
+    if (part === 0) {
+      // Clear out uploads that were abandoned halfway.
+      await client.query("DELETE FROM upload_chunks WHERE created_at < now() - interval '1 day'");
+    }
+    for (let i = 0; i * CHUNK_SIZE < data.length; i++) {
+      await client.query(
+        `INSERT INTO upload_chunks (upload_id, seq, data) VALUES ($1, $2, $3)
+         ON CONFLICT (upload_id, seq) DO UPDATE SET data = EXCLUDED.data, created_at = now()`,
+        [uploadId, firstSeq + i, data.subarray(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)],
+      );
+    }
+  });
+}
+
+/** Size, piece count and first bytes of a staged upload. */
+export async function inspectUpload(uploadId: string): Promise<{ size: number; pieces: number; head: Buffer }> {
+  const { rows } = await query<{ size: string; pieces: number; head: Buffer | null }>(
+    `SELECT coalesce(sum(length(data)), 0) AS size, count(*)::int AS pieces,
+            (SELECT substring(data FROM 1 FOR 64) FROM upload_chunks WHERE upload_id = $1 AND seq = 0) AS head
+     FROM upload_chunks WHERE upload_id = $1`,
+    [uploadId],
+  );
+  return { size: Number(rows[0].size), pieces: rows[0].pieces, head: rows[0].head ?? Buffer.alloc(0) };
+}
+
+/** Joins a staged upload into one buffer (photos only; they are small). */
+export async function readUpload(uploadId: string): Promise<Buffer> {
+  const { rows } = await query<{ data: Buffer }>("SELECT data FROM upload_chunks WHERE upload_id = $1 ORDER BY seq", [uploadId]);
+  return Buffer.concat(rows.map((row) => row.data));
+}
+
+/** Turns a staged upload into a library entry; the pieces move inside the database. */
+export async function createMediaFromUpload(item: NewMedia, uploadId: string): Promise<MediaItem> {
+  return transaction(async (client) => {
+    await insertMediaRow(client, item);
+    const { rows } = await client.query<MediaRow>(
+      `WITH moved AS (DELETE FROM upload_chunks WHERE upload_id = $2 RETURNING seq, data),
+            stored AS (INSERT INTO media_chunks (media_id, seq, data) SELECT $1, seq, data FROM moved RETURNING length(data) AS bytes)
+       UPDATE media SET size = (SELECT coalesce(sum(bytes), 0) FROM stored) WHERE id = $1 RETURNING ${COLUMNS}`,
+      [item.id, uploadId],
+    );
+    return fromRow(rows[0]);
+  });
+}
+
+export async function discardUpload(uploadId: string): Promise<void> {
+  await query("DELETE FROM upload_chunks WHERE upload_id = $1", [uploadId]);
 }
 
 /* ── Reading files ───────────────────────────────────────────────────────── */
